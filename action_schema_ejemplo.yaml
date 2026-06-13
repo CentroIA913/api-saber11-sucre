@@ -1,0 +1,172 @@
+openapi: 3.1.0
+info:
+  title: API Clasificación Saber 11 Sucre
+  version: 1.0.0
+  description: Consulta resultados históricos de clasificación de planteles Saber 11 del departamento de Sucre.
+
+servers:
+  - url: https://TU-DOMINIO-PUBLICO
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+
+security:
+  - ApiKeyAuth: []
+
+paths:
+  /institucion:
+    get:
+      operationId: consultarInstitucion
+      summary: Consulta registros por Código DANE, nombre, municipio o año.
+      parameters:
+        - name: codigo_dane
+          in: query
+          required: false
+          schema: { type: string }
+        - name: nombre
+          in: query
+          required: false
+          schema: { type: string }
+        - name: municipio
+          in: query
+          required: false
+          schema: { type: string }
+        - name: anio
+          in: query
+          required: false
+          schema: { type: integer, minimum: 2014, maximum: 2025 }
+      responses:
+        "200":
+          description: Registros encontrados.
+  /historico/{codigo_dane}:
+    get:
+      operationId: consultarHistoricoInstitucion
+      summary: Consulta la serie histórica de una institución por Código DANE.
+      parameters:
+        - name: codigo_dane
+          in: path
+          required: true
+          schema: { type: string }
+        - name: anio_inicio
+          in: query
+          required: false
+          schema: { type: integer, default: 2014, minimum: 2014, maximum: 2025 }
+        - name: anio_fin
+          in: query
+          required: false
+          schema: { type: integer, default: 2025, minimum: 2014, maximum: 2025 }
+      responses:
+        "200":
+          description: Serie histórica de la institución.
+  /municipio/{municipio}:
+    get:
+      operationId: consultarMunicipio
+      summary: Consulta instituciones de un municipio.
+      parameters:
+        - name: municipio
+          in: path
+          required: true
+          schema: { type: string }
+        - name: anio
+          in: query
+          required: false
+          schema: { type: integer, minimum: 2014, maximum: 2025 }
+        - name: categoria
+          in: query
+          required: false
+          schema: { type: string, enum: ["A+", "A", "B", "C", "D"] }
+      responses:
+        "200":
+          description: Resultados municipales.
+  /ranking:
+    get:
+      operationId: generarRanking
+      summary: Genera ranking por Índice Total.
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema: { type: integer, minimum: 2014, maximum: 2025 }
+        - name: municipio
+          in: query
+          required: false
+          schema: { type: string }
+        - name: sector
+          in: query
+          required: false
+          schema: { type: string }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, default: 20, minimum: 1, maximum: 200 }
+      responses:
+        "200":
+          description: Ranking generado.
+  /categorias:
+    get:
+      operationId: distribucionCategorias
+      summary: Calcula distribución de instituciones por categoría.
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema: { type: integer, minimum: 2014, maximum: 2025 }
+        - name: municipio
+          in: query
+          required: false
+          schema: { type: string }
+        - name: sector
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Distribución por categorías.
+  /areas:
+    get:
+      operationId: compararAreas
+      summary: Identifica área fuerte y área débil por institución o municipio.
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema: { type: integer, minimum: 2014, maximum: 2025 }
+        - name: codigo_dane
+          in: query
+          required: false
+          schema: { type: string }
+        - name: municipio
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Promedios por área.
+  /riesgo:
+    get:
+      operationId: identificarInstitucionesEnRiesgo
+      summary: Lista instituciones en categoría C o D.
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema: { type: integer, minimum: 2014, maximum: 2025 }
+        - name: municipio
+          in: query
+          required: false
+          schema: { type: string }
+        - name: incluir_c
+          in: query
+          required: false
+          schema: { type: boolean, default: true }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, default: 100, minimum: 1, maximum: 500 }
+      responses:
+        "200":
+          description: Instituciones en riesgo.

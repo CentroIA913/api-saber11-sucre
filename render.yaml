@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: api-saber11-sucre
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: SABER11_EXCEL_PATH
+        value: data/base_saber11_sucre_2014_2025.xlsx
+      - key: SABER11_API_KEY
+        sync: false
